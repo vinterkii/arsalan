@@ -19,7 +19,11 @@ elif sh.which("doas") != None:
 elif sh.which("please") != None:
     run_as_su = "please"
 else:
-    print("\n" + "Please Run This Script as Root") if os.getuuid() != 0 else print("\n")
+    if os.getuuid() != 0:
+        input("\n" + "Please Run This Script as Root")
+        exit(123)
+    else:
+         print("\n")
 
 
 def main(choice):
