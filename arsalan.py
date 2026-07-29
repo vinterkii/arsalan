@@ -23,7 +23,7 @@ else:
         input("\n" + "Please Run This Script as Root")
         exit(123)
     else:
-         print("\n")
+        print("\n")
 
 
 def main(choice):
