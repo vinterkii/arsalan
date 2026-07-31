@@ -1,30 +1,71 @@
-from subprocess import run
-import shutil as sh
 import os
+import shutil
+from subprocess import run
 
-run(f"clear" , shell=True)
+run("clear" , shell=True)
 
-#الشعار 
+# الشعار
 print("  __ _ _ __ ___  __ _| | __ _ _ __  ")
 print(" / _` | '__/ __|/ _` | |/ _` | '_ \\ ")
 print("| (_| | |  \\__ \\ (_| | | (_| | | | |")
 print(" \\__,_|_|  |___/\\__,_|_|\\__,_|_| |_|")
 
-# Check for sudo or doas 
+retry_count = 0
+retry_limit = 3
+run_as_su  = ""
 
-if sh.which("sudo") != None:
-    run_as_su = "sudo"
-elif sh.which("doas") != None:
-    run_as_su = "doas"
-elif sh.which("please") != None:
-    run_as_su = "please"
-else:
-    if os.getuuid() != 0:
-        input("\n" + "Please Run This Script as Root")
+def check_tools():
+    global run_as_su
+    global retry_count
+
+    # التحقق من الصلاحيات
+    if os.getuid() != 0:
+        input("\n" + "يرجى اعادة تشغيل البرنامج بصلاحيات root")
         exit(123)
-    else:
-        print("\n")
 
+    print("التحقق من الأدوات...")
+
+    aircrack = shutil.which('aircrack-ng')
+    mdk4 = shutil.which('mdk4')
+    tookie_osint = shutil.which('tookie-osint')
+
+    aircrack_check = ""
+    mdk4_check = ""
+    tookie_check = ""
+
+    if aircrack == None:
+        print("aircrack غير مثبت")
+        print("سيتم تثبيتها تلقائيا")
+        run("bash ./Scripts/install_aircrack-ng.sh" , shell = True)
+        aircrack_check = shutil.which('aircrack-ng') is not None
+    else:
+        aircrack_check = True
+    
+    if mdk4 == None:
+        print("mdk4 غير مثبت")
+        print("سيتم تثبيتها تلقائيا")
+        run("bash ./Scripts/install_mdk4.sh" , shell = True)
+        mdk4_check = shutil.which('mdk4') is not None
+    else:
+        mdk4_check = True
+
+    if tookie_osint == None:
+        print("tookie-osint غير مثبت")
+        print("سيتم تثبيتها تلقائيا")
+        run("bash ./Scripts/install_tookie_osint.sh" , shell = True)
+        tookie_check = shutil.which('tookie-osint') is not None
+    else:
+        tookie_check = True
+
+    if mdk4_check and aircrack_check and tookie_check :
+        print("🎆كل الأدوات مثبت بنجاح")
+    elif retry_count <= retry_limit:
+        retry_count += 1
+        check_tools()
+    else :
+        print("retry limit is reached...")
+        print("tool check failed :((((((((((( ")
+        exit()
 
 def main(choice):
     input = str(choice)
@@ -77,6 +118,8 @@ def osint():
             run(f"tookie-osint -u {number} -W" , shell=True)
 
 def airmon():
+    global airmon_active
+
     if airmon_active == False:
         run(f"{run_as_su} airmon-ng start wlp4s0" , shell=True)
         airmon_active = True
@@ -84,105 +127,11 @@ def airmon():
         run(f"{run_as_su} airmon-ng stop wlp4s0mon" , shell=True)
         airmon_active = False
 
-def check_tools():
-    print("التحقق من الأدوات...")
-
-    aircrack = sh.which('aircrack-ng')
-    mdk4 = sh.which('mdk4')
-    tookie_osint = sh.which('tookie-osint')
-
-    check_apt = sh.which('apt') # debian package manager
-    check_dnf = sh.which('dnf') # fedora package manager
-    check_pacman = sh.which('pacman') # arch package manager
-    check_apk = sh.which('apk') # alpine package manager
-
-    if check_apk != None:
-        pkg_man = "apk"
-    elif check_apt != None:
-        pkg_man = "apt"
-    elif check_dnf != None:
-        pkg_man = "dnf"
-    elif check_pacman != None:
-        pkg_man = "pacman"
-    else:
-        pkg_man = "source"
-
-    if aircrack == None:
-        print("aircrack غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
-
-        match pkg_man :
-            case "apk":
-                run(f"{run_as_su} apk add aircrack-ng" , shell=True)
-            case "apt":
-                run(f"{run_as_su} apt install aircrack-ng -y" , shell=True)
-            case "dnf":
-                run(f"{run_as_su} dnf install aircrack-ng" , shell=True)
-            case "pacman":
-                run(f"{run_as_su} pacman -Sy aircrack-ng" , shell=True)
-            case "source":
-                run(f"xdg-open 'https://github.com/aircrack-ng/aircrack-ng'" , shell=True)
-    else:
-        aircrack_check = True
-    
-    if mdk4 == None:
-        print("mdk4 غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
-        match pkg_man :
-            case "apk":
-                run(f"git clone https://github.com/aircrack-ng/mdk4" , shell=True)
-                run(f"cd mdk4" , shell=True)
-                run(f"make" , shell=True)
-                run(f"{run_as_su} make install" , shell=True)
-            case "apt":
-                run(f"{run_as_su} apt install mkd4 -y" , shell=True)
-            case "dnf":
-                run(f"git clone https://github.com/aircrack-ng/mdk4" , shell=True)
-                run(f"cd mdk4" , shell=True)
-                run(f"make" , shell=True)
-                run(f"{run_as_su} make install" , shell=True)
-            case "pacman":
-                run(f"{run_as_su} pacman -Sy mdk4" , shell=True)
-            case "source":	 
-                run(f"git clone https://github.com/aircrack-ng/mdk4" , shell=True)
-                run(f"cd mdk4" , shell=True)
-                run(f"make" , shell=True)
-                run(f"{run_as_su} make install" , shell=True)
-        mdk4 = True
-    else:
-        mdk4_check = True
-
-    if tookie_osint == None:
-        print("tookie-osint غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
-
-        match pkg_man :
-            case "apk":
-                run(f"{run_as_su} apk add tookie_osint" , shell=True)
-            case "apt":
-                run(f"{run_as_su} apt install tookie_osint -y" , shell=True)
-            case "dnf":
-                run(f"{run_as_su} dnf install tookie_osint" , shell=True)
-            case "pacman":
-                run(f"{run_as_su} pacman -Sy tookie_osint" , shell=True)
-            case "source":
-                run(f"git clone https://github.com/alfredredbird/tookie-osint.git" , shell=True)
-                run(f"cd tookie-osint" , shell=True)
-                run(f"chmod +x install.sh" , shell=True)
-                run(f"{run_as_su} ./install.sh" , shell=True)
-        tookie_check = True
-    else:
-        tookie_check = True
-
-    if mdk4_check == True and aircrack_check == True and tookie_check == True :
-	    print("🎆كل الأدوات مثبت بنجاح")
-    else:
-        check_tools()
 
 #التحقق من الأدوات
 check_tools()
 
-airmon_active = bool(False)
+airmon_active = False
 
 while True:
     #الخيارات
