@@ -57,7 +57,7 @@ def check_tools():
     else:
         tookie_check = True
 
-    if mdk4_check and aircrack_check and tookie_check :
+    if mdk4_check and aircrack_check :
         print("🎆كل الأدوات مثبت بنجاح")
     elif retry_count <= retry_limit:
         retry_count += 1
@@ -75,15 +75,15 @@ def main(choice):
             run(f"{run_as_su} mdk4 wlp4s0mon b -h -c 1,6,11 -s 100" , shell=True)
         case "2":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة>> ")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة ")
             run(f"{run_as_su} mdk4 wlp4s0mon d -B {adrs} -x -c 1,6,11:100" , shell=True  )
         case "3":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة>> ")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")
             run(f"{run_as_su} mdk4 wlp4s0mon d -B {adrs} -c 1,6,11:100" , shell=True)
         case "4":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة>> ")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")
             run(f"{run_as_su} mdk4 wlp4s0mon a -a {adrs} -s 500" , shell=True)
         case "5":
             run(f"{run_as_su} airodump-ng wlp4s0mon" , shell=True)
@@ -93,7 +93,7 @@ def main(choice):
             airmon()
         case "99":
             print("إلى اللقاء🫡👋")
-            exit()
+            exit(0)
 
 def osint():
     #الخيارات
