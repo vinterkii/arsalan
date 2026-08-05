@@ -1,28 +1,32 @@
 import os
 import shutil
+import sys
 from subprocess import run
 
 run("clear" , shell= True , check = False)
 
-# الشعار
+# شعار ارسلان
 print("  __ _ _ __ ___  __ _| | __ _ _ __  ")
 print(" / _` | '__/ __|/ _` | |/ _` | '_ \\ ")
 print("| (_| | |  \\__ \\ (_| | | (_| | | | |")
 print(" \\__,_|_|  |___/\\__,_|_|\\__,_|_| |_|")
 
+# اعداد التحقق من الادوات
 retry_count = 0
 retry_limit = 3 
 
+# التحقق من الادوات
 def check_tools():
     global retry_count
 
-    # التحقق من الصلاحيات
+    # التحقق من صلاحيات root
     if os.getuid() != 0:
         input("\n" + "يرجى اعادة تشغيل البرنامج بصلاحيات root")
-        exit(123)
+        sys.exit(123)
 
     print("التحقق من الأدوات...")
 
+    # التحقق من وجود الادوات
     aircrack = shutil.which('aircrack-ng')
     mdk4 = shutil.which('mdk4')
     tookie_osint = shutil.which('tookie-osint')
@@ -31,67 +35,79 @@ def check_tools():
     mdk4_check = ""
     tookie_check = ""
 
+    # تثبيت aircrack-ng
     if aircrack == None:
         print("aircrack غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
+        print("سيتم تثبيته")
         run("bash ./Scripts/install_aircrack-ng.sh" , shell = True , check = False)
         aircrack_check = shutil.which('aircrack-ng') is not None
     else:
         aircrack_check = True
-    
+
+    # تثبيت mdk4
     if mdk4 == None:
         print("mdk4 غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
+        print("سيتم تثبيته")
         run("bash ./Scripts/install_mdk4.sh" , shell = True , check = False)
         mdk4_check = shutil.which('mdk4') is not None
     else:
         mdk4_check = True
 
+    # تثبيت tookie-osint 
     if tookie_osint == None:
         print("tookie-osint غير مثبت")
-        print("سيتم تثبيتها تلقائيا")
+        print("سيتم تثبيته")
         run("bash ./Scripts/install_tookie_osint.sh" , shell = True , check = False)
         tookie_check = shutil.which('tookie-osint') is not None
     else:
         tookie_check = True
 
+    # التحقق النهائي
     if mdk4_check and aircrack_check and tookie_check:
-        print("🎆كل الأدوات مثبت بنجاح")
+        print("كل الأدوات مثبتة بنجاح")
     elif retry_count <= retry_limit:
         retry_count += 1
         check_tools()
     else :
-        print("retry limit is reached...")
-        print("tool check failed :((((((((((( ")
-        exit()
+        print("تم الوصول الى حد المحاولات الاقصى")
+        print("فشل التحقق من الادوات :((((((((((( ")
+        sys.exit()
 
 def main(choice):
     input = str(choice)
 
     match inp:
         case "1":
-            run("mdk4 wlp4s0mon b -h -c 1,6,11 -s 100" , shell=True , check=False)
+            run("mdk4 wlp4s0mon b -h -c 1,6,11 -s 100", shell=True, check=False)
+    
         case "2":
-            print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة ")
-            run("mdk4 wlp4s0mon d -B {adrs} -x -c 1,6,11:100" , shell=True , check=False  )
+            print("جلب عنوان الـ MAC للشبكة باستخدام الخيار 2")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة: ")
+            run(f"mdk4 wlp4s0mon d -B {adrs} -x -c 1,6,11:100", shell=True, check=False)
+    
         case "3":
-            print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")
-            run("mdk4 wlp4s0mon d -B {adrs} -c 1,6,11:100" , shell=True , check=False)
+            print("جلب عنوان الـ MAC للشبكة باستخدام الخيار 3")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة: ")
+            run(f"mdk4 wlp4s0mon d -B {adrs} -c 1,6,11:100", shell=True, check=False)
+    
         case "4":
-            print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")  # noqa: F841
-            run("mdk4 wlp4s0mon a -a {adrs} -s 500" , shell=True , check=False)
+            print("جلب عنوان الـ MAC للشبكة باستخدام الخيار 4")
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة: ")
+            run(f"mdk4 wlp4s0mon a -a {adrs} -s 500", shell=True, check=False)
+    
         case "5":
-            run("airodump-ng wlp4s0mon" , shell=True , check=False)
+            run("airodump-ng wlp4s0mon", shell=True, check=False)
+    
         case "6":
             osint()
+    
         case "0":
             airmon()
+    
         case "99":
             print("إلى اللقاء🫡👋")
-            exit(0)
+            sys.exit(0)
+
 
 def osint():
     #الخيارات
@@ -142,7 +158,7 @@ while True:
     print("6:البحث بأداة tookie-osint")
     print("==========================================================")
     print("0:تشغيل/إيقاف وضع المونيتر مود")
-    print("99:exit")
+    print("99:sys.exit")
     print("==========================================================")
 
     #الإدخال  
