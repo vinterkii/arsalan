@@ -48,7 +48,7 @@
 
 ## 🛠️ المتطلبات الأساسية
 
- [git](https://github.com/git/git)
- [aircrack-ng](https://github.com/aircrack-ng/aircrack-ng)
- [mdk4](https://github.com/aircrack-ng/mdk4)
- [tookie_osint](https://github.com/Alfredredbird/tookie-osint)
+ - [git](https://github.com/git/git) by [git](https://github.com/git)
+ - [aircrack-ng](https://github.com/aircrack-ng/aircrack-ng) by [aircrack-ng](https://github.com/aircrack-ng)
+ - [mdk4](https://github.com/aircrack-ng/mdk4) by [aircrack-ng](https://github.com/aircrack-ng)
+ - [tookie_osint](https://github.com/Alfredredbird/tookie-osint) by [Alfredredbird](https://github.com/Alfredredbird)

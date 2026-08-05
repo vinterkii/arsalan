@@ -30,8 +30,6 @@ git_clone() {
         return 
     else
         bash tookie-osint/install.sh
-        rm -rf tookie-osint 
-        echo -e "$GREEN Installation complete$RESET"
         return
     fi
 }
