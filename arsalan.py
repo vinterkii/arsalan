@@ -2,7 +2,7 @@ import os
 import shutil
 from subprocess import run
 
-run("clear" , shell=True)
+run("clear" , shell= True , check = False)
 
 # الشعار
 print("  __ _ _ __ ___  __ _| | __ _ _ __  ")
@@ -11,11 +11,9 @@ print("| (_| | |  \\__ \\ (_| | | (_| | | | |")
 print(" \\__,_|_|  |___/\\__,_|_|\\__,_|_| |_|")
 
 retry_count = 0
-retry_limit = 3
-run_as_su  = ""
+retry_limit = 3 
 
 def check_tools():
-    global run_as_su
     global retry_count
 
     # التحقق من الصلاحيات
@@ -36,7 +34,7 @@ def check_tools():
     if aircrack == None:
         print("aircrack غير مثبت")
         print("سيتم تثبيتها تلقائيا")
-        run("bash ./Scripts/install_aircrack-ng.sh" , shell = True)
+        run("bash ./Scripts/install_aircrack-ng.sh" , shell = True , check = False)
         aircrack_check = shutil.which('aircrack-ng') is not None
     else:
         aircrack_check = True
@@ -44,7 +42,7 @@ def check_tools():
     if mdk4 == None:
         print("mdk4 غير مثبت")
         print("سيتم تثبيتها تلقائيا")
-        run("bash ./Scripts/install_mdk4.sh" , shell = True)
+        run("bash ./Scripts/install_mdk4.sh" , shell = True , check = False)
         mdk4_check = shutil.which('mdk4') is not None
     else:
         mdk4_check = True
@@ -52,12 +50,12 @@ def check_tools():
     if tookie_osint == None:
         print("tookie-osint غير مثبت")
         print("سيتم تثبيتها تلقائيا")
-        run("bash ./Scripts/install_tookie_osint.sh" , shell = True)
+        run("bash ./Scripts/install_tookie_osint.sh" , shell = True , check = False)
         tookie_check = shutil.which('tookie-osint') is not None
     else:
         tookie_check = True
 
-    if mdk4_check and aircrack_check :
+    if mdk4_check and aircrack_check and tookie_check:
         print("🎆كل الأدوات مثبت بنجاح")
     elif retry_count <= retry_limit:
         retry_count += 1
@@ -72,21 +70,21 @@ def main(choice):
 
     match inp:
         case "1":
-            run(f"{run_as_su} mdk4 wlp4s0mon b -h -c 1,6,11 -s 100" , shell=True)
+            run("mdk4 wlp4s0mon b -h -c 1,6,11 -s 100" , shell=True , check=False)
         case "2":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
             adrs = input("أدخل عنوان MAC للشبكة المستهدفة ")
-            run(f"{run_as_su} mdk4 wlp4s0mon d -B {adrs} -x -c 1,6,11:100" , shell=True  )
+            run("mdk4 wlp4s0mon d -B {adrs} -x -c 1,6,11:100" , shell=True , check=False  )
         case "3":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
             adrs = input("أدخل عنوان MAC للشبكة المستهدفة")
-            run(f"{run_as_su} mdk4 wlp4s0mon d -B {adrs} -c 1,6,11:100" , shell=True)
+            run("mdk4 wlp4s0mon d -B {adrs} -c 1,6,11:100" , shell=True , check=False)
         case "4":
             print("أحصل على عنوان الـ MAC الخاص بالشبكة باستخدام الخيار 5")
-            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")
-            run(f"{run_as_su} mdk4 wlp4s0mon a -a {adrs} -s 500" , shell=True)
+            adrs = input("أدخل عنوان MAC للشبكة المستهدفة")  # noqa: F841
+            run("mdk4 wlp4s0mon a -a {adrs} -s 500" , shell=True , check=False)
         case "5":
-            run(f"{run_as_su} airodump-ng wlp4s0mon" , shell=True)
+            run("airodump-ng wlp4s0mon" , shell=True , check=False)
         case "6":
             osint()
         case "0":
@@ -97,7 +95,7 @@ def main(choice):
 
 def osint():
     #الخيارات
-    run(f"clear" , shell=True)
+    run("clear" , shell=True , check=False)
     print("\n")
     print("1:البحث عن يوزر")
     print("2:البحث عن أسماء مستخدمين موجودين في ملف")
@@ -107,24 +105,24 @@ def osint():
     #الجمل الشرطية
     match input_osint:
         case "1":
-            user = input("أدخل اليوزر الذي تريد البحث عنه:")
-            run(f"{run_as_su} tookie-osint -u {user}" , shell=True)
+            user = input("أدخل اليوزر الذي تريد البحث عنه:")  # noqa: F841
+            run("tookie-osint -u {user}" , shell=True , check=False)
         case "2":
             print("يجب أن تكون أسماء المستخدمين في الملف كل واحد في سطر!")
-            file = input("أدخل مسار الملف الذي يحتوي على أسماء المستخدمين:")
-            run(f"tookie-osint -U {file}" , shell=True)    
+            file = input("أدخل مسار الملف الذي يحتوي على أسماء المستخدمين:")  # noqa: F841
+            run("tookie-osint -U {file}" , shell=True , check=False)    
         case "3":
-            number = input("أدخل رقم الهاتف المراد البحث عنه:")
-            run(f"tookie-osint -u {number} -W" , shell=True)
+            number = input("أدخل رقم الهاتف المراد البحث عنه:")  # noqa: F841
+            run("tookie-osint -u {number} -W" , shell=True , check=False)
 
 def airmon():
     global airmon_active
 
     if airmon_active == False:
-        run(f"{run_as_su} airmon-ng start wlp4s0" , shell=True)
+        run("airmon-ng start wlp4s0" , shell=True , check=False)
         airmon_active = True
     else :
-        run(f"{run_as_su} airmon-ng stop wlp4s0mon" , shell=True)
+        run("airmon-ng stop wlp4s0mon" , shell=True , check=False)
         airmon_active = False
 
 
